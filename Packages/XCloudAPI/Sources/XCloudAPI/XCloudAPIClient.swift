@@ -435,7 +435,7 @@ public actor XCloudAPIClient {
         do {
             return try JSONDecoder().decode(responseType, from: data)
         } catch {
-            throw APIError.decodingError(error.localizedDescription)
+            throw APIError.decodingError("\(error) | HTTP \(http.statusCode) body: \(truncatedBody(data, maxChars: 600))")
         }
     }
 

@@ -307,9 +307,10 @@ public final class InputController {
         var didLogFirstControllerValueChange = false
         var previousAPressed = false
         var previousBPressed = false
-        var chordRecognizer = ChordRecognizer(definitions: [
-            ChordDefinition(buttons: [.leftShoulder, .rightShoulder], holdDurationMs: 0, action: .toggleStatsHUD)
-        ])
+        // No in-game chords: LB+RB (and any other plain button combination) is a real
+        // game input and must reach the console. The stats HUD stays reachable from the
+        // stream overlay (L3+R3 hold / Play-Pause).
+        var chordRecognizer = ChordRecognizer(definitions: [])
         let comboInterpreter = HoldComboCommandInterpreter { [weak self] command in
             guard let self else { return }
             guard self.gamepadHandlers[controllerID] != nil else { return }
@@ -333,14 +334,13 @@ public final class InputController {
                 self.logger.info("First controller valueChanged event: \(controllerName)")
             }
 
-            let leftStickClickPressed = gamepad.leftThumbstickButton?.isPressed == true
-            let rightStickClickPressed = gamepad.rightThumbstickButton?.isPressed == true
             let menuPressed = gamepad.buttonMenu.isPressed
             let optionsPressed = gamepad.buttonOptions?.isPressed == true
             let startSelectPressed = menuPressed && optionsPressed
-            let l3r3Pressed = leftStickClickPressed && rightStickClickPressed
 
-            comboInterpreter.update(startSelectPressed: startSelectPressed, l3r3Pressed: l3r3Pressed)
+            // L3+R3 is a real game input, so it no longer opens the stream overlay (and is
+            // no longer suppressed while held). The overlay opens from Play/Pause on the remote.
+            comboInterpreter.update(startSelectPressed: startSelectPressed, l3r3Pressed: false)
 
             let aPressed = gamepad.buttonA.isPressed
             let bPressed = gamepad.buttonB.isPressed

@@ -11,7 +11,7 @@ extension StreamOverlayDetailsPanel {
             VStack(alignment: .leading, spacing: 6) {
                 Text("A: Disconnect")
                 Text("B or Play/Pause: Close Overlay")
-                Text("L3 + R3 hold: Toggle Overlay")
+                Text("Play/Pause (remote): Toggle Overlay")
             }
             .font(.system(size: 17, weight: .semibold, design: .rounded))
             .foregroundStyle(StratixTheme.Colors.textPrimary)
