@@ -364,7 +364,8 @@
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -DWEBRTC_AVAILABLE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.donhartman.stratix.mac;
-				PRODUCT_NAME = Stratix;
+				PRODUCT_NAME = "Stratix for Mac";
+				PRODUCT_MODULE_NAME = StratixMac;
 				SWIFT_OBJC_BRIDGING_HEADER = "../Stratix/Stratix/Stratix-Bridging-Header.h";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.2;
@@ -389,7 +390,8 @@
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -DWEBRTC_AVAILABLE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.donhartman.stratix.mac;
-				PRODUCT_NAME = Stratix;
+				PRODUCT_NAME = "Stratix for Mac";
+				PRODUCT_MODULE_NAME = StratixMac;
 				SWIFT_OBJC_BRIDGING_HEADER = "../Stratix/Stratix/Stratix-Bridging-Header.h";
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.2;

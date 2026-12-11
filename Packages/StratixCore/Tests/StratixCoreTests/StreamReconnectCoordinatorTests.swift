@@ -113,6 +113,39 @@ struct StreamReconnectCoordinatorTests {
     }
 
     @Test
+    func reconnectTransitionDisconnect_duringReconnect_doesNotCancelRelaunch() async {
+        let coordinator = StreamReconnectCoordinator(policy: StreamReconnectPolicy(maxAttempts: 3, retryDelay: .zero))
+        var relaunchRanCancelled: Bool?
+        var published: [StreamAction] = []
+
+        await coordinator.recordLaunchContext(target: .home(consoleId: "console-1"), bridge: TestWebRTCBridge())
+
+        let environment = makeReconnectEnvironment(
+            autoReconnectEnabled: true,
+            disconnectCurrentSession: {
+                // Tearing down the old session reports a reconnect-transition disconnect.
+                await coordinator.handleLifecycleChange(
+                    event: StreamSessionLifecycleEvent(lifecycle: .disconnected, disconnectIntent: .reconnectTransition),
+                    environment: makeReconnectEnvironment(autoReconnectEnabled: true)
+                )
+            },
+            relaunch: { _, _ in relaunchRanCancelled = Task.isCancelled },
+            publish: { published.append(contentsOf: $0) }
+        )
+        await coordinator.handleLifecycleChange(
+            event: StreamSessionLifecycleEvent(
+                lifecycle: .failed(StreamError(code: .webrtc, message: "Connection lost")),
+                disconnectIntent: .reconnectable
+            ),
+            environment: environment
+        )
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(relaunchRanCancelled == false)
+        #expect(!published.contains { if case .reconnectSuppressed = $0 { return true } else { return false } })
+    }
+
+    @Test
     func handleLifecycleChange_homeReconnect_usesHomeTarget() async {
         let coordinator = StreamReconnectCoordinator(policy: StreamReconnectPolicy(maxAttempts: 3, retryDelay: .zero))
         let session = makeStreamingSession()

@@ -80,6 +80,11 @@ actor StreamReconnectCoordinator {
             )
 
         case .disconnected:
+            // A reconnect tears down the old session before relaunching, and that teardown
+            // reports `.disconnected(.reconnectTransition)`. It is our own doing, not a new
+            // disconnect: treating it as one would cancel the in-flight reconnect task, so the
+            // relaunch would run cancelled and its first request would fail with "cancelled".
+            guard event.disconnectIntent != .reconnectTransition else { return }
             await scheduleReconnectIfNeeded(
                 trigger: .disconnected(event.disconnectIntent),
                 intent: event.disconnectIntent,
