@@ -39,6 +39,14 @@ actor StreamingRuntime {
     private var didSendPostHandshakeDimensionsUpdate = false
     private let startupPayloadLogWindow = StartupPayloadLogWindow()
     private var callbackGeneration: UInt64 = 0
+    /// Latest peer-connection state reported by the bridge for the current generation.
+    private var lastPeerConnectionState: PeerConnectionState?
+    /// Pending "disconnected" grace timer; see `handleConnectionStateChange`.
+    private var disconnectGraceTask: Task<Void, Never>?
+    /// How long a connected stream may sit in ICE "disconnected" before it is treated as lost.
+    /// WebRTC reports "disconnected" after a few missed consent checks (common on Wi-Fi) and
+    /// often returns to "connected" on its own; "failed" remains immediately fatal.
+    static let disconnectGracePeriod: Duration = .seconds(6)
 
     init(
         apiClient: XCloudAPIClient,
@@ -246,20 +254,44 @@ actor StreamingRuntime {
     func handleConnectionStateChange(_ state: PeerConnectionState, generation: UInt64) async {
         guard generation == callbackGeneration else { return }
         streamLogger.info("Peer connection callback state: \(state.rawValue, privacy: .public)")
+        lastPeerConnectionState = state
+        if state != .disconnected {
+            disconnectGraceTask?.cancel()
+            disconnectGraceTask = nil
+        }
         switch state {
         case .connected:
             await notifyLifecycle(.connected)
-        case .failed, .disconnected:
-            let shouldFail = await MainActor.run {
-                delegateBox.currentDelegate()?.lifecycle == .connected
-            }
-            if shouldFail {
-                await notifyLifecycle(.failed(StreamError(code: .webrtc, message: "Connection lost: \(state)")))
+        case .failed:
+            await failIfConnected(state)
+        case .disconnected:
+            guard disconnectGraceTask == nil else { return }
+            streamLogger.info("Peer connection disconnected; waiting up to \(Self.disconnectGracePeriod, privacy: .public) for recovery")
+            disconnectGraceTask = Task { [weak self] in
+                try? await Task.sleep(for: Self.disconnectGracePeriod)
+                guard !Task.isCancelled else { return }
+                await self?.disconnectGraceExpired(generation: generation)
             }
         case .closed:
             await notifyLifecycle(.disconnected)
         default:
             break
+        }
+    }
+
+    private func disconnectGraceExpired(generation: UInt64) async {
+        disconnectGraceTask = nil
+        guard generation == callbackGeneration, lastPeerConnectionState == .disconnected else { return }
+        streamLogger.info("Peer connection did not recover from disconnected; treating stream as lost")
+        await failIfConnected(.disconnected)
+    }
+
+    private func failIfConnected(_ state: PeerConnectionState) async {
+        let shouldFail = await MainActor.run {
+            delegateBox.currentDelegate()?.lifecycle == .connected
+        }
+        if shouldFail {
+            await notifyLifecycle(.failed(StreamError(code: .webrtc, message: "Connection lost: \(state)")))
         }
     }
 
@@ -467,6 +499,9 @@ actor StreamingRuntime {
 
     private func resetTransientState(clearDesiredGamepadConnectionState: Bool = true) {
         callbackGeneration &+= 1
+        disconnectGraceTask?.cancel()
+        disconnectGraceTask = nil
+        lastPeerConnectionState = nil
         generationBox.set(callbackGeneration)
         controlChannel = nil
         inputChannel = nil

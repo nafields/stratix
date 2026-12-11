@@ -38,23 +38,76 @@ struct MacStreamWindowView: View {
         }
         .frame(minWidth: 640, minHeight: 360)
         .background(Color.black)
-        .background(FullScreenOnAppear())
+        .background(StreamWindowBehavior(onEscape: {
+            streamController.requestOverlayToggle()
+        }))
     }
 }
 
-/// Puts the hosting window into native full screen the first time it appears.
-private struct FullScreenOnAppear: NSViewRepresentable {
+/// Hooks the hosting NSWindow: enters native full screen on first appearance and maps Esc
+/// (pressed while this stream window is key) to the stream overlay toggle. A local event
+/// monitor is used because SwiftUI's onExitCommand needs keyboard focus inside the view tree,
+/// which the video surface never takes.
+private struct StreamWindowBehavior: NSViewRepresentable {
+    let onEscape: @MainActor () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onEscape: onEscape)
+    }
+
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         DispatchQueue.main.async { [weak view] in
-            guard let window = view?.window,
-                  !window.styleMask.contains(.fullScreen) else { return }
-            window.toggleFullScreen(nil)
+            guard let window = view?.window else { return }
+            context.coordinator.attach(to: window)
         }
         return view
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {}
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.onEscape = onEscape
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.detach()
+    }
+
+    @MainActor
+    final class Coordinator {
+        var onEscape: @MainActor () -> Void
+        private weak var window: NSWindow?
+        private var keyMonitor: Any?
+
+        init(onEscape: @escaping @MainActor () -> Void) {
+            self.onEscape = onEscape
+        }
+
+        func attach(to window: NSWindow) {
+            guard self.window == nil else { return }
+            self.window = window
+            if !window.styleMask.contains(.fullScreen) {
+                window.toggleFullScreen(nil)
+            }
+            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                let isEscape = event.keyCode == 53
+                let eventWindowNumber = event.windowNumber
+                guard isEscape else { return event }
+                let handled = MainActor.assumeIsolated { () -> Bool in
+                    guard let self, eventWindowNumber == self.window?.windowNumber else { return false }
+                    self.onEscape()
+                    return true
+                }
+                return handled ? nil : event
+            }
+        }
+
+        func detach() {
+            if let keyMonitor {
+                NSEvent.removeMonitor(keyMonitor)
+            }
+            keyMonitor = nil
+        }
+    }
 }
 
 /// Menu commands for the active stream window.

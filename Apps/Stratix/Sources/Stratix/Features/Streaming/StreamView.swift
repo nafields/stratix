@@ -242,14 +242,14 @@ struct StreamView: View {
             VStack {
                 Spacer()
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Cloud Stream Failed")
+                    Text("Stream Failed")
                         .font(.headline)
                         .foregroundStyle(.white)
                     Text(error.description)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Press Play/Pause to open controls.")
+                    Text(Self.openControlsHint)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -346,6 +346,17 @@ struct StreamView: View {
         var next = settingsStore.stream
         update(&next)
         settingsStore.stream = next
+    }
+}
+
+extension StreamView {
+    /// How to reach the stream controls on this platform (Siri Remote on tvOS, keyboard on macOS).
+    static var openControlsHint: String {
+        #if os(tvOS)
+        "Press Play/Pause to open controls."
+        #else
+        "Press Esc or ⇧⌘O to open controls, or close this window to stop."
+        #endif
     }
 }
 

@@ -19,12 +19,13 @@ extension WebRTCClientImpl {
         resetTVOSAudioStartGate(reason: "applyH264CodecPreferences")
 #endif
 
+        // Receive-only on every platform: the app has no voice chat, and on macOS a sendRecv
+        // audio transceiver makes WebRTC's audio device start microphone capture. That
+        // triggers a synchronous microphone permission (TCC) request on WebRTC's worker
+        // thread mid-startup, which stalls ICE consent checks and drops the stream to
+        // "disconnected" a few seconds after connecting.
         let audioInit = RTCRtpTransceiverInit()
-#if os(tvOS)
         audioInit.direction = .recvOnly
-#else
-        audioInit.direction = .sendRecv
-#endif
         peerConnection.addTransceiver(of: .audio, init: audioInit)
 
         let videoInit = RTCRtpTransceiverInit()

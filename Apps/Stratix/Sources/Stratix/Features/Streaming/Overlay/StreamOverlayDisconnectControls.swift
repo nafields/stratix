@@ -7,16 +7,34 @@ import SwiftUI
 extension StreamOverlayDetailsPanel {
     /// Lists the controller shortcuts shown in the overlay help card.
     var shortcutRow: some View {
-        infoCard(title: "Controller Shortcuts", systemImage: "button.horizontal.top.press") {
+        infoCard(title: Self.shortcutTitle, systemImage: Self.shortcutSystemImage) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("A: Disconnect")
-                Text("B or Play/Pause: Close Overlay")
-                Text("Play/Pause (remote): Toggle Overlay")
+                ForEach(Self.shortcutLines, id: \.self) { line in
+                    Text(line)
+                }
             }
             .font(.system(size: 17, weight: .semibold, design: .rounded))
             .foregroundStyle(StratixTheme.Colors.textPrimary)
         }
     }
+
+    #if os(tvOS)
+    static let shortcutTitle = "Controller Shortcuts"
+    static let shortcutSystemImage = "button.horizontal.top.press"
+    static let shortcutLines = [
+        "A: Disconnect",
+        "B or Play/Pause: Close Overlay",
+        "Play/Pause (remote): Toggle Overlay"
+    ]
+    #else
+    static let shortcutTitle = "Keyboard Shortcuts"
+    static let shortcutSystemImage = "keyboard"
+    static let shortcutLines = [
+        "Esc or ⇧⌘O: Toggle Overlay",
+        "⌃⌘F: Toggle Full Screen",
+        "⌘W: Close Stream Window"
+    ]
+    #endif
 
     /// Renders the disconnect affordance and attaches test-only focus when needed.
     var disconnectRow: some View {
