@@ -47,6 +47,13 @@ GCLIENT
 fi
 
 echo "[sync_webrtc] Running gclient sync (this takes a while)..."
-gclient sync --with_branch_heads --with_tags -D
+# WEBRTC_REVISION pins the checkout (e.g. the revision in ThirdParty/WebRTC/webrtc-version.json)
+# so a new platform slice matches the API the app was written against.
+if [ -n "${WEBRTC_REVISION:-}" ]; then
+    echo "[sync_webrtc] Pinning src to $WEBRTC_REVISION"
+    gclient sync --with_branch_heads --with_tags -D --revision "src@$WEBRTC_REVISION"
+else
+    gclient sync --with_branch_heads --with_tags -D
+fi
 
 echo "[sync_webrtc] Done. Source at: $SRC_DIR/src"

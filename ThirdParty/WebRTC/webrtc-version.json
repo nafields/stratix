@@ -2,8 +2,8 @@
   "source": "webrtc-googlesource",
   "revision": "6f7ad28e168d903245c59c2b3d2462f437259cd8",
   "branch": "main",
-  "built_at": "2026-03-18T15:29:29Z",
-  "toolchain": "Xcode 26.3",
+  "built_at": "2026-12-11T01:09:58Z",
+  "toolchain": "Xcode 27.2",
   "patches": [
     "0001-tvos-audio-session.patch",
     "0002-tvos-disable-video-capture.patch",
