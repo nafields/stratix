@@ -8,7 +8,7 @@
 			<key>BinaryPath</key>
 			<string>WebRTC.framework/WebRTC</string>
 			<key>LibraryIdentifier</key>
-			<string>tvos-arm64-simulator</string>
+			<string>tvos-arm64</string>
 			<key>LibraryPath</key>
 			<string>WebRTC.framework</string>
 			<key>SupportedArchitectures</key>
@@ -17,8 +17,6 @@
 			</array>
 			<key>SupportedPlatform</key>
 			<string>tvos</string>
-			<key>SupportedPlatformVariant</key>
-			<string>simulator</string>
 		</dict>
 		<dict>
 			<key>BinaryPath</key>
@@ -38,7 +36,7 @@
 			<key>BinaryPath</key>
 			<string>WebRTC.framework/WebRTC</string>
 			<key>LibraryIdentifier</key>
-			<string>tvos-arm64</string>
+			<string>tvos-arm64-simulator</string>
 			<key>LibraryPath</key>
 			<string>WebRTC.framework</string>
 			<key>SupportedArchitectures</key>
@@ -47,6 +45,8 @@
 			</array>
 			<key>SupportedPlatform</key>
 			<string>tvos</string>
+			<key>SupportedPlatformVariant</key>
+			<string>simulator</string>
 		</dict>
 	</array>
 	<key>CFBundlePackageType</key>

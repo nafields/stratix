@@ -70,5 +70,39 @@ $GN gen "$OUT_DIR/macos_arm64" --args="$GN_ARGS"
 echo "[build_webrtc] Building macOS (arm64)..."
 "$NINJA" -C "$OUT_DIR/macos_arm64" mac_framework_objc
 
+# --- Fix up the framework bundle ---
+# At this revision the mac bundle step only copies the umbrella header: the public headers
+# (rewritten to <WebRTC/...> bracket includes) are generated under gen/sdk but never copied
+# into the bundle, and the privacy manifest lands in a nested Versions/A/Versions/A. Assemble
+# the versioned bundle correctly, then verify every header the umbrella header imports.
+FW="$OUT_DIR/macos_arm64/WebRTC.framework"
+FW_A="$FW/Versions/A"
+GEN_HEADERS="$OUT_DIR/macos_arm64/gen/sdk/WebRTC.framework/Headers"
+echo "[build_webrtc] Assembling framework headers from $GEN_HEADERS"
+for header in "$GEN_HEADERS"/*.h; do
+    # The umbrella header is already in the bundle (as the same file, so cp would fail).
+    [ "$(basename "$header")" = "WebRTC.h" ] && continue
+    cp -f "$header" "$FW_A/Headers/"
+done
+if [ -d "$FW_A/Versions/A/Resources" ]; then
+    cp -f "$FW_A/Versions/A/Resources/"* "$FW_A/Resources/"
+    rm -rf "$FW_A/Versions"
+fi
+
+missing=0
+while read -r header; do
+    if [ ! -f "$FW_A/Headers/$header" ]; then
+        echo "  ERROR: umbrella header imports missing header: $header" >&2
+        missing=1
+    fi
+done < <(sed -n 's|^#import <WebRTC/\(.*\)>.*|\1|p' "$FW_A/Headers/WebRTC.h")
+[ "$missing" -eq 0 ] || exit 1
+echo "  $(ls "$FW_A/Headers" | wc -l | tr -d ' ') headers; umbrella imports all present"
+
+# The bundle changed after the build's ad-hoc signature; re-sign ad hoc so it validates.
+# (Xcode re-signs the framework with the app's identity when embedding it.)
+codesign --force --sign - "$FW" >/dev/null
+codesign --verify "$FW"
+
 echo "[build_webrtc] macOS build complete: $OUT_DIR/macos_arm64/WebRTC.framework"
 echo "[build_webrtc] Run package_xcframework.sh to add it to WebRTC.xcframework"
