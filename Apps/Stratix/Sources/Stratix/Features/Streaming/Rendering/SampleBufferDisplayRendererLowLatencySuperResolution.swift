@@ -5,7 +5,7 @@
 //  Low-latency super-resolution pipeline for the sample-buffer renderer.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(AVFoundation)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(AVFoundation)
 import Foundation
 @preconcurrency import AVFoundation
 @preconcurrency import CoreMedia

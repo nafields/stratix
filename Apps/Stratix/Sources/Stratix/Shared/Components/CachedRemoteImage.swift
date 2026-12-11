@@ -3,7 +3,6 @@
 //
 
 import SwiftUI
-import UIKit
 import StratixCore
 
 /// Shared SwiftUI image view that bridges view-driven artwork identity to the actor-backed
@@ -17,7 +16,7 @@ struct CachedRemoteImage<Placeholder: View>: View {
     var onImageLoaded: (() -> Void)? = nil
     let placeholder: () -> Placeholder
 
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
     @State private var displayKey: String?
 
     init(
@@ -41,7 +40,7 @@ struct CachedRemoteImage<Placeholder: View>: View {
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .aspectRatio(contentMode: contentMode)
                     .onAppear {
@@ -109,7 +108,7 @@ struct CachedRemoteImage<Placeholder: View>: View {
     }
 
     @MainActor
-    private func displayImage(_ image: UIImage, for cacheKey: String) {
+    private func displayImage(_ image: PlatformImage, for cacheKey: String) {
         self.image = image
         displayKey = cacheKey
     }

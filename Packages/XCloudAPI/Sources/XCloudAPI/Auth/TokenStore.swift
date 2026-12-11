@@ -215,12 +215,9 @@ public actor TokenStore {
 
         delete(key: key)
 
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrAccount: key,
-            kSecValueData: data,
-            kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock
-        ]
+        var query = Self.baseQuery(key: key)
+        query[kSecValueData] = data
+        query[kSecAttrAccessible] = kSecAttrAccessibleAfterFirstUnlock
         let status = SecItemAdd(query as CFDictionary, nil)
         if status != errSecSuccess {
             throw AuthError.networkError("Keychain save failed: \(status)")
@@ -228,12 +225,9 @@ public actor TokenStore {
     }
 
     private func load(key: String) -> String? {
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrAccount: key,
-            kSecReturnData: true,
-            kSecMatchLimit: kSecMatchLimitOne
-        ]
+        var query = Self.baseQuery(key: key)
+        query[kSecReturnData] = true
+        query[kSecMatchLimit] = kSecMatchLimitOne
         var item: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
         guard status == errSecSuccess, let data = item as? Data else { return nil }
@@ -241,10 +235,25 @@ public actor TokenStore {
     }
 
     private func delete(key: String) {
-        let query: [CFString: Any] = [
+        SecItemDelete(Self.baseQuery(key: key) as CFDictionary)
+    }
+
+    /// Identifies one token's Keychain item.
+    ///
+    /// On macOS the login keychain is shared by every process the user runs, and an item is
+    /// owned (ACL) by the binary that created it. Without a service, items written by another
+    /// binary under the same account name (e.g. `swift test` runs, or other builds) match these
+    /// queries but cannot be deleted by this app, so the following add fails with
+    /// errSecDuplicateItem (-25299). Scoping by the bundle identifier isolates each app's items.
+    /// tvOS keeps the original unscoped query so existing saved sessions remain readable.
+    private static func baseQuery(key: String) -> [CFString: Any] {
+        var query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrAccount: key
         ]
-        SecItemDelete(query as CFDictionary)
+        #if os(macOS)
+        query[kSecAttrService] = Bundle.main.bundleIdentifier ?? "stratix"
+        #endif
+        return query
     }
 }

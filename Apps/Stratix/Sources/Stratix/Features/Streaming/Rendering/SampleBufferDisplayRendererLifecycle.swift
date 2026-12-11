@@ -2,7 +2,7 @@
 // Defines sample buffer display renderer lifecycle for the Features / Streaming surface.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(AVFoundation)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(AVFoundation)
 import Foundation
 @preconcurrency import AVFoundation
 #if canImport(VideoToolbox)
@@ -10,7 +10,11 @@ import Foundation
 #endif
 import StratixCore
 import VideoRenderingKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension SampleBufferDisplayRenderer {
     func setRequestedRung(_ rung: RenderLadderRung) {

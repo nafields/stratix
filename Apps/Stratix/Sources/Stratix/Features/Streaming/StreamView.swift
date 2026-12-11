@@ -105,7 +105,7 @@ struct StreamView: View {
                 exitPriorityMode: { await streamController.exitStreamPriorityMode() }
             )
         }
-        .onPlayPauseCommand {
+        .stratixOnPlayPauseCommand {
             Task {
                 await streamController.setOverlayVisible(!overlayVisible, trigger: .userToggle)
             }
@@ -346,6 +346,18 @@ struct StreamView: View {
         var next = settingsStore.stream
         update(&next)
         settingsStore.stream = next
+    }
+}
+
+private extension View {
+    /// Siri Remote Play/Pause exists only on tvOS; other platforms toggle the overlay via menus/shortcuts.
+    @ViewBuilder
+    func stratixOnPlayPauseCommand(perform action: @escaping () -> Void) -> some View {
+        #if os(tvOS)
+        onPlayPauseCommand(perform: action)
+        #else
+        self
+        #endif
     }
 }
 

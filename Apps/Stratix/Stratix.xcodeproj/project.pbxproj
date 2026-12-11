@@ -57,6 +57,7 @@
 		A30000000000000000000004 /* AmbientBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000014 /* AmbientBackground.swift */; };
 		A30000000000000000000005 /* RendererContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000015 /* RendererContainerView.swift */; };
 		A30000000000000000000006 /* SampleBufferDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000016 /* SampleBufferDisplayView.swift */; };
+		C10000000000000000000003 /* PlatformViewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000004 /* PlatformViewSupport.swift */; };
 		A30000000000000000000007 /* FrameProbeRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000017 /* FrameProbeRenderer.swift */; };
 		A30000000000000000000018 /* ConsoleListStreamLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000019 /* ConsoleListStreamLaunchTests.swift */; };
 		A3000000000000000000001A /* ShellExitHandlingDecision.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3000000000000000000001B /* ShellExitHandlingDecision.swift */; };
@@ -128,6 +129,7 @@
 		B3F100000000000000000002 /* CloudLibraryViewModelSceneMutationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F200000000000000000002 /* CloudLibraryViewModelSceneMutationTests.swift */; };
 		B71000000000000000000001 /* StreamSurfaceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72000000000000000000001 /* StreamSurfaceModel.swift */; };
 		B71000000000000000000002 /* StreamOverlayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72000000000000000000002 /* StreamOverlayState.swift */; };
+		C10000000000000000000001 /* StreamContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = C10000000000000000000002 /* StreamContext.swift */; };
 		B71000000000000000000003 /* RenderSurfaceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72000000000000000000003 /* RenderSurfaceCoordinator.swift */; };
 		B71000000000000000000004 /* RendererAttachmentCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72000000000000000000004 /* RendererAttachmentCoordinator.swift */; };
 		B71000000000000000000005 /* StreamSurfaceModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72000000000000000000005 /* StreamSurfaceModelTests.swift */; };
@@ -340,6 +342,7 @@
 		A30000000000000000000014 /* AmbientBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientBackground.swift; sourceTree = "<group>"; };
 		A30000000000000000000015 /* RendererContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererContainerView.swift; sourceTree = "<group>"; };
 		A30000000000000000000016 /* SampleBufferDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleBufferDisplayView.swift; sourceTree = "<group>"; };
+		C10000000000000000000004 /* PlatformViewSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformViewSupport.swift; sourceTree = "<group>"; };
 		A30000000000000000000017 /* FrameProbeRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameProbeRenderer.swift; sourceTree = "<group>"; };
 		A30000000000000000000019 /* ConsoleListStreamLaunchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConsoleListStreamLaunchTests.swift; sourceTree = "<group>"; };
 		A3000000000000000000001B /* ShellExitHandlingDecision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellExitHandlingDecision.swift; sourceTree = "<group>"; };
@@ -407,6 +410,7 @@
 		B3F200000000000000000002 /* CloudLibraryViewModelSceneMutationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloudLibraryViewModelSceneMutationTests.swift; sourceTree = "<group>"; };
 		B72000000000000000000001 /* StreamSurfaceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamSurfaceModel.swift; sourceTree = "<group>"; };
 		B72000000000000000000002 /* StreamOverlayState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamOverlayState.swift; sourceTree = "<group>"; };
+		C10000000000000000000002 /* StreamContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamContext.swift; sourceTree = "<group>"; };
 		B72000000000000000000003 /* RenderSurfaceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderSurfaceCoordinator.swift; sourceTree = "<group>"; };
 		B72000000000000000000004 /* RendererAttachmentCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererAttachmentCoordinator.swift; sourceTree = "<group>"; };
 		B72000000000000000000005 /* StreamSurfaceModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StreamSurfaceModelTests.swift; sourceTree = "<group>"; };
@@ -785,6 +789,7 @@
 			children = (
 				A30000000000000000000017 /* FrameProbeRenderer.swift */,
 				A30000000000000000000015 /* RendererContainerView.swift */,
+				C10000000000000000000004 /* PlatformViewSupport.swift */,
 				A30000000000000000000016 /* SampleBufferDisplayView.swift */,
 			);
 			path = UIKitAdapters;
@@ -1255,6 +1260,7 @@
 			isa = PBXGroup;
 			children = (
 				B72000000000000000000001 /* StreamSurfaceModel.swift */,
+				C10000000000000000000002 /* StreamContext.swift */,
 				B72000000000000000000002 /* StreamOverlayState.swift */,
 			);
 			path = State;
@@ -1564,6 +1570,7 @@
 				B71000000000000000000004 /* RendererAttachmentCoordinator.swift in Sources */,
 				A30000000000000000000005 /* RendererContainerView.swift in Sources */,
 				A30000000000000000000006 /* SampleBufferDisplayView.swift in Sources */,
+				C10000000000000000000003 /* PlatformViewSupport.swift in Sources */,
 				A30000000000000000000007 /* FrameProbeRenderer.swift in Sources */,
 				F0A1B2C3D4E5F60718293A6C /* SampleBufferDisplayRendererLowLatencySupport.swift in Sources */,
 				F0A1B2C3D4E5F60718293A6E /* SampleBufferDisplayRendererLowLatencyFrameInterpolation.swift in Sources */,
@@ -1621,6 +1628,7 @@
 				AA0001000000000000000030 /* CloudLibraryViewState.swift in Sources */,
 				E12781B62F788970005548D0 /* StreamOverlayDisconnectControls.swift in Sources */,
 				B71000000000000000000002 /* StreamOverlayState.swift in Sources */,
+				C10000000000000000000001 /* StreamContext.swift in Sources */,
 				AA0001000000000000000035 /* NavigationTypes.swift in Sources */,
 				E147F6F42F63A92400B960D0 /* NavigationPerformanceTracker.swift in Sources */,
 				E12781B22F78896E005548D0 /* StreamOverlayDiagnosticsPanel.swift in Sources */,

@@ -4,4 +4,7 @@
    <FileRef
       location = "group:Apps/Stratix/Stratix.xcodeproj">
    </FileRef>
+   <FileRef
+      location = "group:Apps/StratixMac/StratixMac.xcodeproj">
+   </FileRef>
 </Workspace>

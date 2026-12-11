@@ -5,14 +5,18 @@
 //  Shared low-latency VideoToolbox support for the sample-buffer renderer.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(AVFoundation)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(AVFoundation)
 import Foundation
 @preconcurrency import AVFoundation
 @preconcurrency import CoreMedia
 #if canImport(VideoToolbox)
 @preconcurrency import VideoToolbox
 #endif
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension SampleBufferDisplayRenderer {
 #if canImport(VideoToolbox) && !targetEnvironment(simulator)

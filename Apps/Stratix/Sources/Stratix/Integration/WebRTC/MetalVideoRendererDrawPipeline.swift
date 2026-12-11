@@ -2,7 +2,7 @@
 // Defines metal video renderer draw pipeline for the Integration / WebRTC surface.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(Metal)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(Metal)
 import Foundation
 import AVFoundation
 import CoreVideo
@@ -136,17 +136,14 @@ extension MetalVideoRenderer {
     @MainActor
     func desiredDrawableSize(sourceWidth: Int, sourceHeight: Int) -> CGSize {
         let sourceSize = CGSize(width: sourceWidth, height: sourceHeight)
-        guard let screen = mtkView.window?.windowScene?.screen ?? mtkView.window?.screen else {
-            return sourceSize
-        }
-        let nativeBounds = screen.nativeBounds
-        guard nativeBounds.width > 0, nativeBounds.height > 0 else {
+        guard let screenSize = mtkView.stratixScreenNativeSize,
+              screenSize.width > 0, screenSize.height > 0 else {
             return sourceSize
         }
 
         let fittedRect = AVMakeRect(
             aspectRatio: sourceSize,
-            insideRect: CGRect(origin: .zero, size: nativeBounds.size)
+            insideRect: CGRect(origin: .zero, size: screenSize)
         )
         let fittedSize = fittedRect.integral.size
         guard fittedSize.width >= sourceSize.width, fittedSize.height >= sourceSize.height else {

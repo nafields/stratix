@@ -2,9 +2,13 @@
 // Defines frame probe renderer for the Streaming / UIKitAdapters surface.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit))
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 final class FrameProbeRenderer: NSObject, RTCVideoRenderer {
     // WebRTC drives this ObjC protocol from its thread pool. This renderer cannot be

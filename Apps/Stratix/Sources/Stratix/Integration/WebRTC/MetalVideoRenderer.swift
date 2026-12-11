@@ -18,8 +18,12 @@
 //      ↓ MTKView display
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(Metal)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(Metal)
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 import Metal
 import MetalKit
 #if canImport(MetalFX)
@@ -179,11 +183,18 @@ final class MetalVideoRenderer: NSObject, RTCVideoRenderer, MTKViewDelegate, @un
         view.enableSetNeedsDisplay = false  // We call draw() manually.
         view.framebufferOnly = false        // Allow blit from output texture → drawable.
         view.colorPixelFormat = .bgra8Unorm
-        view.backgroundColor = .black
         // Drawable size is updated dynamically to either the video frame size or the
         // MetalFX upscaled target size for the active screen.
         view.autoResizeDrawable = false
+        #if canImport(UIKit)
+        view.backgroundColor = .black
         view.contentMode = .scaleAspectFit  // UIKit scales the view contents to fit the container.
+        #else
+        // AppKit: scale the drawable to fit through the backing CAMetalLayer instead.
+        view.wantsLayer = true
+        view.layer?.backgroundColor = CGColor(gray: 0, alpha: 1)
+        view.layer?.contentsGravity = .resizeAspect
+        #endif
         self.mtkView = view
 
         super.init()
@@ -304,4 +315,4 @@ extension MetalVideoRenderer {
     }
 }
 
-#endif // WEBRTC_AVAILABLE && canImport(UIKit) && canImport(Metal)
+#endif // WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(Metal)

@@ -6,7 +6,7 @@
 //  boundary remains explicit without changing runtime behavior.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(AVFoundation)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(AVFoundation)
 import Foundation
 @preconcurrency import AVFoundation
 @preconcurrency import CoreMedia
@@ -15,7 +15,11 @@ import Foundation
 #endif
 import StratixCore
 import VideoRenderingKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 final class SampleBufferDisplayRenderer: NSObject, RTCVideoRenderer, @unchecked Sendable {
     weak var displayLayer: AVSampleBufferDisplayLayer?

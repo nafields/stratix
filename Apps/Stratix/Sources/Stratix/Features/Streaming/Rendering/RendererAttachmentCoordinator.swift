@@ -13,15 +13,17 @@ import VideoRenderingKit
 #endif
 #if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
 #endif
 #if canImport(Metal)
 import Metal
 import MetalKit
 #endif
 
-#if WEBRTC_AVAILABLE && canImport(UIKit)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit))
 @MainActor
-/// Owns the concrete renderer attachment lifecycle for a stream session's UIKit surface.
+/// Owns the concrete renderer attachment lifecycle for a stream session's UIKit/AppKit surface.
 final class RendererAttachmentCoordinator: NSObject {
     /// Callback hooks used to surface renderer mode, telemetry, and first-frame events.
     struct Callbacks {
@@ -108,7 +110,7 @@ final class RendererAttachmentCoordinator: NSObject {
     }
 
     /// The active container view hosting the sample-buffer and Metal renderers.
-    weak var container: UIView?
+    weak var container: PlatformView?
     var metalRenderer: MetalVideoRenderer?
     weak var sampleBufferView: SampleBufferDisplayView?
     private var attachedTrack: RTCVideoTrack?
@@ -152,7 +154,7 @@ final class RendererAttachmentCoordinator: NSObject {
 
     /// Installs or reuses the render container inside the provided host view.
     func install(
-        in view: UIView,
+        in view: PlatformView,
         configuration: Configuration
     ) {
         let container: RendererContainerView
@@ -160,25 +162,24 @@ final class RendererAttachmentCoordinator: NSObject {
             container = existing
         } else {
             let newContainer = RendererContainerView(frame: view.bounds)
-            newContainer.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            newContainer.stratixResizeWithSuperview()
             view.addSubview(newContainer)
             container = newContainer
         }
 
-        container.backgroundColor = .black
-        container.isOpaque = true
+        container.stratixSetOpaqueBackground(CGColor(gray: 0, alpha: 1))
         self.container = container
 
         if container.sampleBufferView == nil {
             let sampleBufferView = SampleBufferDisplayView(frame: .zero)
             sampleBufferView.translatesAutoresizingMaskIntoConstraints = true
-            sampleBufferView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            sampleBufferView.stratixResizeWithSuperview()
             sampleBufferView.frame = container.bounds
-            sampleBufferView.backgroundColor = .clear
+            sampleBufferView.stratixSetClearBackground()
             sampleBufferView.displayLayer.videoGravity = .resizeAspect
-            sampleBufferView.displayLayer.backgroundColor = UIColor.black.cgColor
+            sampleBufferView.displayLayer.backgroundColor = CGColor(gray: 0, alpha: 1)
             sampleBufferView.displayLayer.isOpaque = true
-            sampleBufferView.isUserInteractionEnabled = false
+            sampleBufferView.stratixDisableUserInteraction()
             container.addSubview(sampleBufferView)
             container.sampleBufferView = sampleBufferView
             sampleBufferRenderer.bind(to: sampleBufferView)
@@ -187,9 +188,11 @@ final class RendererAttachmentCoordinator: NSObject {
         if metalRenderer == nil, let renderer = MetalVideoRenderer(frame: container.bounds) {
             let mtkView = renderer.mtkView
             mtkView.translatesAutoresizingMaskIntoConstraints = true
-            mtkView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            mtkView.stratixResizeWithSuperview()
             mtkView.frame = container.bounds
+            #if canImport(UIKit)
             mtkView.isOpaque = true
+            #endif
             mtkView.clipsToBounds = true
             mtkView.isHidden = true
             container.addSubview(mtkView)
@@ -209,7 +212,7 @@ final class RendererAttachmentCoordinator: NSObject {
 
     /// Updates renderer state, bounds, and track attachment for an already-installed container.
     func update(
-        in view: UIView,
+        in view: PlatformView,
         videoTrack rawTrack: AnyObject?,
         configuration: Configuration
     ) {

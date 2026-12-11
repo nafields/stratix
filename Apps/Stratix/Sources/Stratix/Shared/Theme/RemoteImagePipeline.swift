@@ -2,21 +2,52 @@
 // Defines remote image pipeline for the Shared / Theme surface.
 //
 
+#if canImport(UIKit)
 import UIKit
+
+typealias PlatformImage = UIImage
+
+extension UIImage {
+    var stratixCGImage: CGImage? { cgImage }
+}
+
+extension Image {
+    init(platformImage: UIImage) { self.init(uiImage: platformImage) }
+}
+#else
+import AppKit
+
+typealias PlatformImage = NSImage
+
+extension NSImage {
+    convenience init(cgImage: CGImage) {
+        self.init(cgImage: cgImage, size: .zero)
+    }
+
+    var stratixCGImage: CGImage? {
+        cgImage(forProposedRect: nil, context: nil, hints: nil)
+    }
+}
+
+extension Image {
+    init(platformImage: NSImage) { self.init(nsImage: platformImage) }
+}
+#endif
+import SwiftUI
 import ImageIO
 import StratixCore
 import OSLog
 import os.signpost
 
 /// Actor-backed shared artwork loader that deduplicates in-flight requests and keeps a decoded
-/// UIImage cache for the SwiftUI image views layered on top of it.
+/// PlatformImage cache for the SwiftUI image views layered on top of it.
 actor RemoteImagePipeline {
     static let shared = RemoteImagePipeline()
     private static let perfLogger = Logger(subsystem: "com.stratix.app", category: "CloudLibraryPerf")
     private static let perfSignpostLog = OSLog(subsystem: "com.stratix.app", category: "CloudLibraryPerf")
 
-    private let decodedCache = NSCache<NSString, UIImage>()
-    private var inFlight: [String: Task<UIImage?, Never>] = [:]
+    private let decodedCache = NSCache<NSString, PlatformImage>()
+    private var inFlight: [String: Task<PlatformImage?, Never>] = [:]
 
     init() {
         decodedCache.countLimit = 160
@@ -24,7 +55,7 @@ actor RemoteImagePipeline {
     }
 
     /// Returns a previously decoded image without starting any new network or decode work.
-    func cachedImage(for key: String) -> UIImage? {
+    func cachedImage(for key: String) -> PlatformImage? {
         decodedCache.object(forKey: key as NSString)
     }
 
@@ -34,7 +65,7 @@ actor RemoteImagePipeline {
         for request: ArtworkRequest,
         cacheKey: String,
         maxPixelSize: CGFloat?
-    ) async -> UIImage? {
+    ) async -> PlatformImage? {
         let signpostID: OSSignpostID? = {
             #if DEBUG
             return OSSignpostID(log: Self.perfSignpostLog)
@@ -85,7 +116,7 @@ actor RemoteImagePipeline {
             return image
         }
 
-        let task = Task<UIImage?, Never>(priority: Self.taskPriority(for: request.priority)) {
+        let task = Task<PlatformImage?, Never>(priority: Self.taskPriority(for: request.priority)) {
             await Self.fetchImage(request: request, maxPixelSize: maxPixelSize)
         }
         inFlight[cacheKey] = task
@@ -105,7 +136,7 @@ actor RemoteImagePipeline {
         return image
     }
 
-    private static func fetchImage(request: ArtworkRequest, maxPixelSize: CGFloat?) async -> UIImage? {
+    private static func fetchImage(request: ArtworkRequest, maxPixelSize: CGFloat?) async -> PlatformImage? {
         guard let response = try? await ArtworkPipeline.shared.data(for: request) else {
             return nil
         }
@@ -114,7 +145,7 @@ actor RemoteImagePipeline {
 
     /// Applies thumbnail decoding when a pixel-size hint exists so large hero/poster assets
     /// do not always inflate to full source size in memory.
-    private static func decodeImage(from data: Data, maxPixelSize: CGFloat?) -> UIImage? {
+    private static func decodeImage(from data: Data, maxPixelSize: CGFloat?) -> PlatformImage? {
         if let maxPixelSize,
            let source = CGImageSourceCreateWithData(data as CFData, nil) {
             let options: [CFString: Any] = [
@@ -125,15 +156,15 @@ actor RemoteImagePipeline {
                 kCGImageSourceShouldCache: true
             ]
             if let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) {
-                return UIImage(cgImage: cgImage)
+                return PlatformImage(cgImage: cgImage)
             }
         }
 
-        return UIImage(data: data)
+        return PlatformImage(data: data)
     }
 
-    private static func imageCostBytes(_ image: UIImage) -> Int {
-        guard let cgImage = image.cgImage else { return 0 }
+    private static func imageCostBytes(_ image: PlatformImage) -> Int {
+        guard let cgImage = image.stratixCGImage else { return 0 }
         return cgImage.bytesPerRow * cgImage.height
     }
 

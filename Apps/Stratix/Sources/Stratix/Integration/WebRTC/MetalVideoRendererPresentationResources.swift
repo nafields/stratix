@@ -2,7 +2,7 @@
 // Defines metal video renderer presentation resources for the Integration / WebRTC surface.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(Metal)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(Metal)
 import Metal
 import MetalKit
 #if canImport(MetalFX)

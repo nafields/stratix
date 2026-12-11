@@ -1,0 +1,492 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB0000000000000000000C01 /* WebRTC.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000B01 /* WebRTC.xcframework */; };
+		BB0000000000000000000C02 /* WebRTC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000B01 /* WebRTC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		BB0000000000000000004001 /* StratixModels in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003001 /* StratixModels */; };
+		BB0000000000000000004002 /* InputBridge in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003002 /* InputBridge */; };
+		BB0000000000000000004003 /* XCloudAPI in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003003 /* XCloudAPI */; };
+		BB0000000000000000004004 /* StreamingCore in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003004 /* StreamingCore */; };
+		BB0000000000000000004005 /* DiagnosticsKit in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003005 /* DiagnosticsKit */; };
+		BB0000000000000000004006 /* StratixCore in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003006 /* StratixCore */; };
+		BB0000000000000000004007 /* VideoRenderingKit in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000003007 /* VideoRenderingKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BB0000000000000000000A04 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				BB0000000000000000000C02 /* WebRTC.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		BB0000000000000000000005 /* Stratix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stratix.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000B01 /* WebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WebRTC.xcframework; path = ../../ThirdParty/WebRTC/WebRTC.xcframework; sourceTree = "<group>"; };
+		BB0000000000000000000B02 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		BB0000000000000000001101 /* Exceptions for "WebRTC" folder in "StratixMac" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AGENTS.override.md,
+			);
+			target = BB0000000000000000000006 /* StratixMac */;
+		};
+		BB0000000000000000001102 /* Exceptions for "Streaming" folder in "StratixMac" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AGENTS.override.md,
+			);
+			target = BB0000000000000000000006 /* StratixMac */;
+		};
+		BB0000000000000000001104 /* Exceptions for "Components" folder in "StratixMac" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AmbientBackground.swift,
+				ChipGroupView.swift,
+				CloudLibraryStatusViews.swift,
+				FocusSettleDebouncer.swift,
+				MediaTileView.swift,
+				RemoteArtworkView.swift,
+				SideRailAccountCluster.swift,
+				SideRailActionList.swift,
+				SideRailFocusCoordinator.swift,
+				SideRailNavList.swift,
+				SideRailNavigationView.swift,
+				StratixBranding.swift,
+			);
+			target = BB0000000000000000000006 /* StratixMac */;
+		};
+		BB0000000000000000001105 /* Exceptions for "App" folder in "StratixMac" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AGENTS.override.md,
+				RootView.swift,
+				StratixApp.swift,
+				StratixAppDelegate.swift,
+			);
+			target = BB0000000000000000000006 /* StratixMac */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BB0000000000000000001001 /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000001002 /* WebRTC */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB0000000000000000001101 /* Exceptions for "WebRTC" folder in "StratixMac" target */,
+			);
+			name = WebRTC;
+			path = ../Stratix/Sources/Stratix/Integration/WebRTC;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000001003 /* Streaming */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB0000000000000000001102 /* Exceptions for "Streaming" folder in "StratixMac" target */,
+			);
+			name = Streaming;
+			path = ../Stratix/Sources/Stratix/Features/Streaming;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000001004 /* Theme */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Theme;
+			path = ../Stratix/Sources/Stratix/Shared/Theme;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000001005 /* Components */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB0000000000000000001104 /* Exceptions for "Components" folder in "StratixMac" target */,
+			);
+			name = Components;
+			path = ../Stratix/Sources/Stratix/Shared/Components;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000001006 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BB0000000000000000001105 /* Exceptions for "App" folder in "StratixMac" target */,
+			);
+			name = App;
+			path = ../Stratix/Sources/Stratix/App;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BB0000000000000000000A02 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000000C01 /* WebRTC.xcframework in Frameworks */,
+				BB0000000000000000004001 /* StratixModels in Frameworks */,
+				BB0000000000000000004002 /* InputBridge in Frameworks */,
+				BB0000000000000000004003 /* XCloudAPI in Frameworks */,
+				BB0000000000000000004004 /* StreamingCore in Frameworks */,
+				BB0000000000000000004005 /* DiagnosticsKit in Frameworks */,
+				BB0000000000000000004006 /* StratixCore in Frameworks */,
+				BB0000000000000000004007 /* VideoRenderingKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BB0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000001001 /* Sources */,
+				BB0000000000000000000007 /* Shared (tvOS app) */,
+				BB0000000000000000000008 /* Support */,
+				BB0000000000000000000004 /* Frameworks */,
+				BB0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000005 /* Stratix.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000004 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000B01 /* WebRTC.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000007 /* Shared (tvOS app) */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000001002 /* WebRTC */,
+				BB0000000000000000001003 /* Streaming */,
+				BB0000000000000000001004 /* Theme */,
+				BB0000000000000000001005 /* Components */,
+				BB0000000000000000001006 /* App */,
+			);
+			name = "Shared (tvOS app)";
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000008 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000B02 /* Info.plist */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BB0000000000000000000006 /* StratixMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB0000000000000000005003 /* Build configuration list for PBXNativeTarget "StratixMac" */;
+			buildPhases = (
+				BB0000000000000000000A01 /* Sources */,
+				BB0000000000000000000A02 /* Frameworks */,
+				BB0000000000000000000A03 /* Resources */,
+				BB0000000000000000000A04 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BB0000000000000000001001 /* Sources */,
+				BB0000000000000000001002 /* WebRTC */,
+				BB0000000000000000001003 /* Streaming */,
+				BB0000000000000000001004 /* Theme */,
+				BB0000000000000000001005 /* Components */,
+				BB0000000000000000001006 /* App */,
+			);
+			name = StratixMac;
+			packageProductDependencies = (
+				BB0000000000000000003001 /* StratixModels */,
+				BB0000000000000000003002 /* InputBridge */,
+				BB0000000000000000003003 /* XCloudAPI */,
+				BB0000000000000000003004 /* StreamingCore */,
+				BB0000000000000000003005 /* DiagnosticsKit */,
+				BB0000000000000000003006 /* StratixCore */,
+				BB0000000000000000003007 /* VideoRenderingKit */,
+			);
+			productName = StratixMac;
+			productReference = BB0000000000000000000005 /* Stratix.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BB0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					BB0000000000000000000006 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = BB0000000000000000005000 /* Build configuration list for PBXProject "StratixMac" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BB0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BB0000000000000000002001 /* XCLocalSwiftPackageReference "../../Packages/StratixModels" */,
+				BB0000000000000000002002 /* XCLocalSwiftPackageReference "../../Packages/InputBridge" */,
+				BB0000000000000000002003 /* XCLocalSwiftPackageReference "../../Packages/XCloudAPI" */,
+				BB0000000000000000002004 /* XCLocalSwiftPackageReference "../../Packages/StreamingCore" */,
+				BB0000000000000000002005 /* XCLocalSwiftPackageReference "../../Packages/DiagnosticsKit" */,
+				BB0000000000000000002006 /* XCLocalSwiftPackageReference "../../Packages/StratixCore" */,
+				BB0000000000000000002007 /* XCLocalSwiftPackageReference "../../Packages/VideoRenderingKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BB0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BB0000000000000000000006 /* StratixMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BB0000000000000000000A03 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BB0000000000000000000A01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		BB0000000000000000005001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BB0000000000000000005002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		BB0000000000000000005004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TNY2FY499L;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Support/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -DWEBRTC_AVAILABLE";
+				PRODUCT_BUNDLE_IDENTIFIER = com.donhartman.stratix.mac;
+				PRODUCT_NAME = Stratix;
+				SWIFT_OBJC_BRIDGING_HEADER = "../Stratix/Stratix/Stratix-Bridging-Header.h";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.2;
+			};
+			name = Debug;
+		};
+		BB0000000000000000005005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TNY2FY499L;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Support/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_SWIFT_FLAGS = "$(inherited) -DWEBRTC_AVAILABLE";
+				PRODUCT_BUNDLE_IDENTIFIER = com.donhartman.stratix.mac;
+				PRODUCT_NAME = Stratix;
+				SWIFT_OBJC_BRIDGING_HEADER = "../Stratix/Stratix/Stratix-Bridging-Header.h";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.2;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BB0000000000000000005000 /* Build configuration list for PBXProject "StratixMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0000000000000000005001 /* Debug */,
+				BB0000000000000000005002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB0000000000000000005003 /* Build configuration list for PBXNativeTarget "StratixMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0000000000000000005004 /* Debug */,
+				BB0000000000000000005005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BB0000000000000000002001 /* XCLocalSwiftPackageReference "../../Packages/StratixModels" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/StratixModels;
+		};
+		BB0000000000000000002002 /* XCLocalSwiftPackageReference "../../Packages/InputBridge" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/InputBridge;
+		};
+		BB0000000000000000002003 /* XCLocalSwiftPackageReference "../../Packages/XCloudAPI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/XCloudAPI;
+		};
+		BB0000000000000000002004 /* XCLocalSwiftPackageReference "../../Packages/StreamingCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/StreamingCore;
+		};
+		BB0000000000000000002005 /* XCLocalSwiftPackageReference "../../Packages/DiagnosticsKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/DiagnosticsKit;
+		};
+		BB0000000000000000002006 /* XCLocalSwiftPackageReference "../../Packages/StratixCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/StratixCore;
+		};
+		BB0000000000000000002007 /* XCLocalSwiftPackageReference "../../Packages/VideoRenderingKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/VideoRenderingKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BB0000000000000000003001 /* StratixModels */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002001 /* XCLocalSwiftPackageReference "../../Packages/StratixModels" */;
+			productName = StratixModels;
+		};
+		BB0000000000000000003002 /* InputBridge */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002002 /* XCLocalSwiftPackageReference "../../Packages/InputBridge" */;
+			productName = InputBridge;
+		};
+		BB0000000000000000003003 /* XCloudAPI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002003 /* XCLocalSwiftPackageReference "../../Packages/XCloudAPI" */;
+			productName = XCloudAPI;
+		};
+		BB0000000000000000003004 /* StreamingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002004 /* XCLocalSwiftPackageReference "../../Packages/StreamingCore" */;
+			productName = StreamingCore;
+		};
+		BB0000000000000000003005 /* DiagnosticsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002005 /* XCLocalSwiftPackageReference "../../Packages/DiagnosticsKit" */;
+			productName = DiagnosticsKit;
+		};
+		BB0000000000000000003006 /* StratixCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002006 /* XCLocalSwiftPackageReference "../../Packages/StratixCore" */;
+			productName = StratixCore;
+		};
+		BB0000000000000000003007 /* VideoRenderingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB0000000000000000002007 /* XCLocalSwiftPackageReference "../../Packages/VideoRenderingKit" */;
+			productName = VideoRenderingKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BB0000000000000000000001 /* Project object */;
+}

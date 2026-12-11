@@ -2,7 +2,7 @@
 // Defines sample buffer display renderer plain pipeline for the Features / Streaming surface.
 //
 
-#if WEBRTC_AVAILABLE && canImport(UIKit) && canImport(AVFoundation)
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit)) && canImport(AVFoundation)
 import Foundation
 @preconcurrency import AVFoundation
 @preconcurrency import CoreMedia
@@ -210,14 +210,19 @@ extension SampleBufferDisplayRenderer {
     func lowLatencyAttributeSummary(_ attributes: [String: Any]) -> String {
         let pixelFormatKey = kCVPixelBufferPixelFormatTypeKey as String
         let iosurfaceKey = kCVPixelBufferIOSurfacePropertiesKey as String
-        let interestingKeys = [
+        var interestingKeys = [
             pixelFormatKey,
             kCVPixelBufferWidthKey as String,
             kCVPixelBufferHeightKey as String,
             iosurfaceKey,
             kCVPixelBufferMetalCompatibilityKey as String,
-            kCVPixelBufferOpenGLCompatibilityKey as String,
-            kCVPixelBufferOpenGLESCompatibilityKey as String,
+            kCVPixelBufferOpenGLCompatibilityKey as String
+        ]
+        #if !os(macOS)
+        // OpenGL ES compatibility exists only on iOS-family SDKs.
+        interestingKeys.append(kCVPixelBufferOpenGLESCompatibilityKey as String)
+        #endif
+        interestingKeys += [
             kCVPixelBufferExtendedPixelsLeftKey as String,
             kCVPixelBufferExtendedPixelsTopKey as String,
             kCVPixelBufferExtendedPixelsRightKey as String,

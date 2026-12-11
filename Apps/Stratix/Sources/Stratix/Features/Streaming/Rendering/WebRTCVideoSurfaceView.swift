@@ -5,9 +5,15 @@
 import SwiftUI
 import StratixCore
 
-#if WEBRTC_AVAILABLE && canImport(UIKit)
-/// Bridges the stream's renderer coordinator into a UIKit-backed video surface.
-struct WebRTCVideoSurfaceView: UIViewRepresentable {
+#if WEBRTC_AVAILABLE && (canImport(UIKit) || canImport(AppKit))
+#if canImport(UIKit)
+typealias PlatformViewRepresentable = UIViewRepresentable
+#else
+typealias PlatformViewRepresentable = NSViewRepresentable
+#endif
+
+/// Bridges the stream's renderer coordinator into a UIKit- or AppKit-backed video surface.
+struct WebRTCVideoSurfaceView: PlatformViewRepresentable {
     let videoTrack: AnyObject?
     let attachmentCoordinator: RendererAttachmentCoordinator
     let callbacks: RendererAttachmentCoordinator.Callbacks
@@ -18,13 +24,13 @@ struct WebRTCVideoSurfaceView: UIViewRepresentable {
         .make(settingsStore: settingsStore, callbacks: callbacks)
     }
 
-    /// Reuses the supplied attachment coordinator as the UIKit representable coordinator.
+    /// Reuses the supplied attachment coordinator as the representable coordinator.
     func makeCoordinator() -> RendererAttachmentCoordinator {
         attachmentCoordinator
     }
 
     /// Creates the host container and installs the renderer stack into it.
-    func makeUIView(context: Context) -> UIView {
+    private func makeContainer(context: Context) -> PlatformView {
         let container = RendererContainerView()
         context.coordinator.install(in: container, configuration: configuration)
         context.coordinator.update(
@@ -36,21 +42,44 @@ struct WebRTCVideoSurfaceView: UIViewRepresentable {
     }
 
     /// Updates the host container when track or configuration state changes.
-    func updateUIView(_ uiView: UIView, context: Context) {
+    private func updateContainer(_ view: PlatformView, context: Context) {
         context.coordinator.update(
-            in: uiView,
+            in: view,
             videoTrack: videoTrack,
             configuration: configuration
         )
     }
 
-    /// Clears renderer attachments when the UIKit surface is torn down.
+    #if canImport(UIKit)
+    func makeUIView(context: Context) -> UIView {
+        makeContainer(context: context)
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        updateContainer(uiView, context: context)
+    }
+
+    /// Clears renderer attachments when the surface is torn down.
     static func dismantleUIView(_ uiView: UIView, coordinator: RendererAttachmentCoordinator) {
         coordinator.clear()
     }
+    #else
+    func makeNSView(context: Context) -> NSView {
+        makeContainer(context: context)
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        updateContainer(nsView, context: context)
+    }
+
+    /// Clears renderer attachments when the surface is torn down.
+    static func dismantleNSView(_ nsView: NSView, coordinator: RendererAttachmentCoordinator) {
+        coordinator.clear()
+    }
+    #endif
 }
 #else
-/// Fallback SwiftUI stub used when WebRTC or UIKit is unavailable.
+/// Fallback SwiftUI stub used when WebRTC or a native view framework is unavailable.
 struct WebRTCVideoSurfaceView: View {
     let videoTrack: AnyObject?
     let attachmentCoordinator: AnyObject
