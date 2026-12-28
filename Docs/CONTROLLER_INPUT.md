@@ -480,14 +480,15 @@ InputController.routeVibration(...)
 GamepadHandler.sendHaptics(...)
 ```
 
-`GamepadHandler` keeps per-locality haptic engines alive so repeated pulses are more
-reliable on supported hardware. `InputController` then applies user settings such as
-vibration enablement and intensity before routing the report across all active
-handlers.
+Each report replaces the previous effects for the corresponding controller.
+Zero duration, zero strength, disabling vibration and detaching the stream stop
+the active effects. A single report can run for at most 500 ms. The next
+report can renew it. The default strength is 40% and saved preferences take
+precedence. Adjust the percentage in Controller settings or in the guide.
 
-The app also supports a startup haptics probe for diagnostics. When enabled, the
-controller layer sends two short pulses to newly attached controllers so hardware
-support can be verified early in a session.
+Controllers with separate actuators receive individual effects. A combined
+handle uses the stronger grip signal. Trigger-only effects are skipped on
+controllers that lack that actuator. The startup pulse test is off by default.
 
 ## Siri Remote And Compatibility Notes
 

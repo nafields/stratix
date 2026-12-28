@@ -10,6 +10,37 @@ import Testing
 @Suite(.serialized)
 struct InputControllerTests {
     @Test
+    func vibrationStartsLowerAndRespectsZeroAndSavedPreferences() {
+        let name = UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: defaults)
+        let input = InputController()
+        input.updateControllerSettings(from: store)
+        #expect(input.controllerSettings.vibrationIntensity == 0.4)
+        #expect(!input.startupHapticsProbeEnabled(from: store))
+        store.controller.vibrationIntensity = 0
+        store.diagnostics.startupHapticsProbeEnabled = true
+        input.updateControllerSettings(from: store)
+        #expect(input.controllerSettings.vibrationIntensity == 0)
+        #expect(!input.startupHapticsProbeEnabled(from: store))
+        store.controller.vibrationIntensity = 0.65
+        store.controller.vibrationEnabled = false
+        input.updateControllerSettings(from: store)
+        #expect(input.controllerSettings.vibrationIntensity == 0)
+        #expect(!input.startupHapticsProbeEnabled(from: store))
+        store.controller.vibrationEnabled = true
+        let reopened = SettingsStore(defaults: defaults)
+        input.updateControllerSettings(from: reopened)
+        #expect(input.controllerSettings.vibrationIntensity == 0.65)
+        #expect(input.startupHapticsProbeEnabled(from: reopened))
+        reopened.controller.vibrationIntensity = .nan
+        input.updateControllerSettings(from: reopened)
+        #expect(input.controllerSettings.vibrationIntensity == 0)
+        #expect(!input.startupHapticsProbeEnabled(from: reopened))
+    }
+
+    @Test
     func updateControllerSettings_clampsInvalidValues() {
         let suiteName = "InputControllerTests.updateControllerSettings.clampsInvalidValues"
         let defaults = UserDefaults(suiteName: suiteName)!
