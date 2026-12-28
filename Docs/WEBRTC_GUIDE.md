@@ -163,11 +163,11 @@ The committed metadata currently records:
 | Field | Value |
 | --- | --- |
 | Source | `webrtc-googlesource` |
-| Revision | `6f7ad28e168d903245c59c2b3d2462f437259cd8` |
-| Branch | `main` |
-| Built at | `2026-03-18T15:29:29Z` |
-| Toolchain | `Xcode 26.3` |
-| Patch count | `12` |
+| Revision | `e4a7ca72d35873b589b3b5cb85bb016c60b2534d` |
+| Branch | `refs/branch-heads/8154` |
+| Built at | `2026-12-28T03:28:53Z` |
+| Toolchain | `Xcode 27.3` |
+| Patch count | `11` |
 
 The repo currently expects device and Apple Silicon simulator slices. x86_64
 simulator support is intentionally not part of the active path.
