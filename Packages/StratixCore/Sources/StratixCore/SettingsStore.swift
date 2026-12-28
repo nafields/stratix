@@ -153,7 +153,7 @@ public final class SettingsStore {
             triggerInterpretationMode: StratixModels.ControllerSettings.TriggerInterpretationMode = .auto,
             swapABButtons: Bool = false,
             sensitivityBoost: Double = 0,
-            vibrationIntensity: Double = 1.0
+            vibrationIntensity: Double = 0.40
         ) {
             self.vibrationEnabled = vibrationEnabled
             self.invertYAxis = invertYAxis
@@ -333,7 +333,7 @@ public final class SettingsStore {
         Key.triggerInterpretationMode: StratixModels.ControllerSettings.TriggerInterpretationMode.auto.rawValue,
         Key.swapABButtons: false,
         Key.sensitivityBoost: 0.0,
-        Key.vibrationIntensity: 1.0,
+        Key.vibrationIntensity: ControllerSettings().vibrationIntensity,
         Key.reduceMotion: false,
         Key.largeText: false,
         Key.closedCaptions: false,
@@ -345,7 +345,7 @@ public final class SettingsStore {
         Key.useRTCMTLVideoRenderer: false,
         Key.frameProbe: false,
         Key.audioResyncWatchdogEnabled: true,
-        Key.startupHapticsProbeEnabled: true,
+        Key.startupHapticsProbeEnabled: false,
         Key.upscalingFloorBehavior: UpscalingFloorBehavior.sampleFloor.rawValue
         ]
     }
@@ -470,6 +470,11 @@ public final class SettingsStore {
         shell = nextShell
     }
 
+    var effectiveVibrationIntensity: Float {
+        guard controller.vibrationEnabled, controller.vibrationIntensity.isFinite else { return 0 }
+        return Float(min(1, max(0, controller.vibrationIntensity)))
+    }
+
     public func buildControllerSettings() -> StratixModels.ControllerSettings {
         var settings = StratixModels.ControllerSettings()
         settings.deadzone = Float(controller.deadzone)
@@ -477,7 +482,7 @@ public final class SettingsStore {
         settings.swapAB = controller.swapABButtons
         settings.triggerSensitivity = Float(controller.triggerSensitivity)
         settings.triggerInterpretationMode = controller.triggerInterpretationMode
-        settings.vibrationIntensity = Float(controller.vibrationIntensity)
+        settings.vibrationIntensity = effectiveVibrationIntensity
         return settings
     }
 
@@ -645,7 +650,7 @@ public final class SettingsStore {
             triggerInterpretationMode: triggerInterpretationMode,
             swapABButtons: bool(defaults, Key.swapABButtons, fallback: false),
             sensitivityBoost: double(defaults, Key.sensitivityBoost, fallback: 0),
-            vibrationIntensity: double(defaults, Key.vibrationIntensity, fallback: 1.0)
+            vibrationIntensity: double(defaults, Key.vibrationIntensity, fallback: ControllerSettings().vibrationIntensity)
         )
     }
 
@@ -667,7 +672,7 @@ public final class SettingsStore {
             useRTCMTLVideoRenderer: bool(defaults, Key.useRTCMTLVideoRenderer, fallback: false),
             frameProbe: bool(defaults, Key.frameProbe, fallback: false),
             audioResyncWatchdogEnabled: bool(defaults, Key.audioResyncWatchdogEnabled, fallback: true),
-            startupHapticsProbeEnabled: bool(defaults, Key.startupHapticsProbeEnabled, fallback: true),
+            startupHapticsProbeEnabled: bool(defaults, Key.startupHapticsProbeEnabled, fallback: false),
             upscalingFloorBehavior: UpscalingFloorBehavior(
                 rawValue: string(defaults, Key.upscalingFloorBehavior, fallback: UpscalingFloorBehavior.sampleFloor.rawValue)
             ) ?? .sampleFloor

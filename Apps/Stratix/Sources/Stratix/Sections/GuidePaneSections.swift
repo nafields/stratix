@@ -213,6 +213,9 @@ extension StreamGuideOverlayView {
         GuideSectionCard(title: "Controller", subtitle: "Mappings and feel") {
             VStack(alignment: .leading, spacing: 12) {
                 GuideToggleRow(title: "Vibration / Rumble", subtitle: "Enable controller haptics", isOn: controllerBinding(\.vibrationEnabled), wiringTag: wiringTag(for: "controller_vibration"))
+                GuideSliderRow(title: "Vibration Intensity", value: controllerBinding(\.vibrationIntensity), range: 0...1,
+                               formatter: { $0.formatted(.percent.precision(.fractionLength(0))) },
+                               wiringTag: wiringTag(for: "controller_vibration_intensity"))
                 GuideToggleRow(title: "Swap A / B Buttons", subtitle: "Alternative confirm/cancel layout", isOn: controllerBinding(\.swapABButtons), wiringTag: wiringTag(for: "controller_swap_ab"))
                 GuideToggleRow(title: "Invert Y Axis", subtitle: "Camera look inversion", isOn: controllerBinding(\.invertYAxis), wiringTag: wiringTag(for: "controller_invert_y"))
                 GuideSliderRow(title: "Stick Deadzone", value: controllerBinding(\.deadzone), range: 0...0.4, formatter: { String(format: "%.2f", $0) }, wiringTag: wiringTag(for: "controller_deadzone"))

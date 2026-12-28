@@ -18,6 +18,9 @@ struct RootView: View {
     /// Mounts the root surface and forwards active-scene transitions into the app coordinator outside UI-test harness modes.
     var body: some View {
         rootContent
+        .onChange(of: settingsStore.controller) { _, _ in
+            coordinator.inputController.updateControllerSettings(from: settingsStore)
+        }
         .onChange(of: scenePhase) { _, phase in
             guard shouldHandleActiveScenePhase, phase == .active else { return }
             Task {

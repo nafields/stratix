@@ -146,7 +146,7 @@ Controller settings affect gamepad input mapping and haptics. See [CONTROLLER_IN
 | `guide.trigger_interpretation_mode` | String | `"Auto"` | `"Auto"`, `"Compatibility"`, `"Analog"` | Maps to `ControllerSettings.TriggerInterpretationMode` (`.auto`, `.digitalFallback`, `.analogOnly`) |
 | `guide.swap_ab_buttons` | Bool | `false` | — | Swap A and B button outputs (Nintendo-style) |
 | `guide.sensitivity_boost` | Double | `0.0` | 0.0–1.0 | Additional thumbstick sensitivity multiplier |
-| `stratix.controller.vibrationIntensity` | Double | `1.0` | 0.0–1.0 | Vibration intensity scaling factor |
+| `stratix.controller.vibrationIntensity` | Double | `0.40` | 0.0–1.0 | Vibration intensity scaling factor |
 
 ---
 
@@ -174,7 +174,7 @@ These settings control logging, debugging, and internal diagnostics.
 | `debug_use_rtc_mtl_video_renderer` | Bool | `false` | Use `RTCMTLVideoView` instead of custom Metal renderer (debugging) |
 | `debug_stream_frame_probe` | Bool | `false` | Log every decoded video frame (very verbose — performance impact) |
 | `debug.audio_resync_watchdog_enabled` | Bool | `true` | Enable audio resync watchdog (detects and corrects audio drift) |
-| `debug.controller.startup_haptics_probe` | Bool | `true` | Test haptic engines on controller connection |
+| `debug.controller.startup_haptics_probe` | Bool | `false` | Test haptic engines on controller connection |
 
 ---
 

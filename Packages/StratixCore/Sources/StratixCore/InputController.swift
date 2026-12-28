@@ -131,6 +131,12 @@ public final class InputController {
 
     func setControllerSettings(_ settings: ControllerSettings) {
         controllerSettings = settings
+        for handler in gamepadHandlers.values {
+            if handler.settings.vibrationIntensity != settings.vibrationIntensity {
+                handler.stopHaptics()
+            }
+            handler.settings = settings
+        }
     }
 
     public func updateControllerSettings(from settingsStore: SettingsStore) {
@@ -141,19 +147,15 @@ public final class InputController {
         if settings.triggerSensitivity <= 0 {
             settings.triggerSensitivity = 0.5
         }
-        if settings.vibrationIntensity <= 0 {
-            settings.vibrationIntensity = 1.0
-        } else {
-            settings.vibrationIntensity = min(settings.vibrationIntensity, 1.0)
-        }
-        controllerSettings = settings
+        setControllerSettings(settings)
     }
 
     public func startupHapticsProbeEnabled(from settingsStore: SettingsStore) -> Bool {
-        settingsStore.diagnostics.startupHapticsProbeEnabled
+        settingsStore.diagnostics.startupHapticsProbeEnabled && settingsStore.effectiveVibrationIntensity > 0
     }
 
     func setupControllerObservation(streamingSession: any StreamingSessionFacade) {
+        clearStreamingInputBindings()
         activeStreamingSession = streamingSession
         activeInputQueue = streamingSession.inputQueueRef
 
@@ -207,8 +209,14 @@ public final class InputController {
     }
 
     func routeVibration(_ report: VibrationReport, settingsStore: SettingsStore) {
-        guard settingsStore.controller.vibrationEnabled else { return }
-        for handler in gamepadHandlers.values {
+        guard activeStreamingSession != nil else { return }
+        let gain = settingsStore.effectiveVibrationIntensity
+        for handler in gamepadHandlers.values where handler.gamepadIndex == report.gamepadIndex {
+            if gain == 0 {
+                handler.stopHaptics()
+                continue
+            }
+            handler.settings.vibrationIntensity = gain
             handler.sendHaptics(from: report)
         }
     }
@@ -278,15 +286,19 @@ public final class InputController {
     }
 
     func clearStreamingInputBindings() {
+        for handler in gamepadHandlers.values {
+            handler.stopHaptics()
+            handler.controller?.extendedGamepad?.valueChangedHandler = nil
+        }
+        gamepadHandlers.removeAll()
+        comboInterpreters.values.forEach { $0.cancelAll() }
+        comboInterpreters.removeAll()
         activeStreamingSession = nil
         activeInputQueue = nil
     }
 
     func resetForSignOut() {
         clearStreamingInputBindings()
-        comboInterpreters.values.forEach { $0.cancelAll() }
-        comboInterpreters.removeAll()
-        gamepadHandlers.removeAll()
         hapticsProbeTask?.cancel()
         hapticsProbeTask = nil
         startupHapticsProbeControllers.removeAll()
@@ -301,7 +313,8 @@ public final class InputController {
         handler.controller = controller
 
         let controllerID = ObjectIdentifier(controller)
-        gamepadHandlers[controllerID] = handler
+        handler.settings = controllerSettings
+        gamepadHandlers.updateValue(handler, forKey: controllerID)?.stopHaptics()
 
         let controllerName = controller.vendorName ?? "Unknown"
         var didLogFirstControllerValueChange = false
@@ -371,7 +384,6 @@ public final class InputController {
             previousBPressed = bPressed
 
             let settings = self.controllerSettings
-            handler.settings = settings
             let frame = handler.readFrame(from: gamepad, settings: settings)
             let actions = chordRecognizer.process(frame: frame)
             if !actions.isEmpty {
@@ -430,7 +442,9 @@ public final class InputController {
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled, let self else { return }
             guard self.startupHapticsProbeControllers.contains(controllerID) else { return }
-            guard controller != nil else { return }
+            guard controller != nil, self.startupHapticsProbeEnabled(from: settingsStore),
+                  self.activeStreamingSession == nil else { return }
+            handler.settings.vibrationIntensity = settingsStore.effectiveVibrationIntensity
             handler.sendHaptics(from: probe)
             self.logger.info("Controller startup haptics probe pulse 2/2 fired: \(controllerName)")
         }
@@ -467,7 +481,8 @@ public final class InputController {
     @objc private func handleControllerDidDisconnectNotification(_ note: Notification) {
         guard let controller = note.object as? GCController else { return }
         let controllerID = ObjectIdentifier(controller)
-        gamepadHandlers.removeValue(forKey: controllerID)
+        gamepadHandlers.removeValue(forKey: controllerID)?.stopHaptics()
+        controller.extendedGamepad?.valueChangedHandler = nil
         comboInterpreters.removeValue(forKey: controllerID)?.cancelAll()
         startupHapticsProbeControllers.remove(controllerID)
         let isAnyExtendedControllerConnected = GCController.controllers().contains { $0.extendedGamepad != nil }
@@ -478,6 +493,7 @@ public final class InputController {
     }
 
     isolated deinit {
+        clearStreamingInputBindings()
         NotificationCenter.default.removeObserver(self)
     }
 }

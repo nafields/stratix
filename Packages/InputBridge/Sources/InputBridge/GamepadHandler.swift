@@ -62,6 +62,49 @@ public struct ChordRecognizer: Sendable {
     }
 }
 
+/// Each report replaces the complete state of the four motors. Retain cancellation
+/// handles only until the next update, even for a controller with a single actuator.
+@MainActor
+final class RumblePlayback {
+    typealias Stop = @MainActor () -> Void
+    private var active: [Stop] = []
+
+    func stop() {
+        for cancel in active { cancel() }
+        active.removeAll(keepingCapacity: true)
+    }
+
+    func replace(
+        with report: VibrationReport,
+        intensity: Float,
+        supported: Set<GCHapticsLocality>,
+        start: (GCHapticsLocality, Float, TimeInterval) -> Stop?
+    ) {
+        stop()
+        guard report.durationMs > 0, intensity.isFinite, intensity > 0 else { return }
+        // A lost stop packet must not leave a motor running for seconds.
+        let duration = Double(min(report.durationMs, 500)) / 1_000
+        let gain = min(intensity, 1)
+        func play(_ locality: GCHapticsLocality, _ level: Float) {
+            guard level.isFinite, level > 0 else { return }
+            let strength = min(level, 1) * gain
+            guard strength > 0.01, let cancel = start(locality, strength, duration) else { return }
+            active.append(cancel)
+        }
+
+        if supported.contains(.leftHandle) || supported.contains(.rightHandle) {
+            if supported.contains(.leftHandle) { play(.leftHandle, report.leftMotorPercent) }
+            if supported.contains(.rightHandle) { play(.rightHandle, report.rightMotorPercent) }
+        } else {
+            // Never turn trigger-only effects into whole-controller rumble.
+            play(supported.contains(.handles) ? .handles : .default,
+                 max(report.leftMotorPercent, report.rightMotorPercent))
+        }
+        if supported.contains(.leftTrigger) { play(.leftTrigger, report.leftTriggerMotorPercent) }
+        if supported.contains(.rightTrigger) { play(.rightTrigger, report.rightTriggerMotorPercent) }
+    }
+}
+
 // MARK: - Input Frame Builder from GCController
 
 /// Reads physical gamepad state from GCExtendedGamepad and converts it
@@ -85,7 +128,15 @@ public final class GamepadHandler {
 
     /// The physical GCController this handler drives. Used for haptics.
     /// Weak ref — the controller is owned by GameController framework.
-    public weak var controller: GCController?
+    public weak var controller: GCController? {
+        didSet {
+            if oldValue !== controller {
+                stopHaptics()
+                hapticEnginesByLocality.removeAll()
+            }
+        }
+    }
+    private let rumble = RumblePlayback()
 
     /// Keep haptic engines alive per-locality; short-lived engines can drop pulses on some controllers.
     private var hapticEnginesByLocality: [String: CHHapticEngine] = [:]
@@ -265,134 +316,57 @@ public final class GamepadHandler {
 
     // MARK: - Haptics / Rumble
 
-    /// Send a vibration report to the physical controller via GCDeviceHaptics + CoreHaptics.
-    /// Silently ignores controllers that don't support haptics (older controllers, Apple TV remote).
-    /// Supports left/right handles (all rumble controllers) and left/right triggers (PS5 DualSense).
+    public func stopHaptics() {
+        rumble.stop()
+    }
+
     public func sendHaptics(from report: VibrationReport) {
-        let verboseInputLogs = UserDefaults.standard.object(forKey: "debug.input.verbose_logs") as? Bool ?? false
+        guard report.gamepadIndex == gamepadIndex else { return }
         guard let haptics = controller?.haptics else {
-            if verboseInputLogs {
-                print("[GamepadHaptics] controller has no haptics interface; skipping vibration")
-            }
+            stopHaptics()
             return
         }
-
-        let durationSec = report.durationMs > 0 ? TimeInterval(report.durationMs) / 1000.0 : 0.12
-        let supportedLocalities = haptics.supportedLocalities
-        if verboseInputLogs {
-            let names = supportedLocalities.map(\.rawValue).sorted().joined(separator: ",")
-            print("[GamepadHaptics] supported localities=\(names)")
-        }
-
-        let pairs: [(GCHapticsLocality, Float)] = [
-            (.leftHandle,   report.leftMotorPercent),
-            (.rightHandle,  report.rightMotorPercent),
-            (.leftTrigger,  report.leftTriggerMotorPercent),
-            (.rightTrigger, report.rightTriggerMotorPercent),
-        ]
-
-        var playedAnyLocality = false
-        for (locality, intensity) in pairs where intensity > 0.01 {
-            let scaledIntensity = max(0, min(1, intensity * settings.vibrationIntensity))
-            guard scaledIntensity > 0.01 else { continue }
-            guard supportedLocalities.contains(locality) else { continue }
-            playedAnyLocality = playHaptics(
-                locality: locality,
-                intensity: scaledIntensity,
-                durationSec: durationSec,
-                haptics: haptics,
-                verboseInputLogs: verboseInputLogs
-            ) || playedAnyLocality
-        }
-
-        // Some controllers expose only default/all locality routing on tvOS.
-        // Fall back to .default so DS4/Xbox still rumble even without split localities.
-        if !playedAnyLocality {
-            let fallbackIntensityRaw = max(
-                report.leftMotorPercent,
-                report.rightMotorPercent,
-                report.leftTriggerMotorPercent,
-                report.rightTriggerMotorPercent
-            )
-            let fallbackIntensity = max(0, min(1, fallbackIntensityRaw * settings.vibrationIntensity))
-            guard fallbackIntensity > 0.01 else { return }
-            _ = playHaptics(
-                locality: .default,
-                intensity: fallbackIntensity,
-                durationSec: durationSec,
-                haptics: haptics,
-                verboseInputLogs: verboseInputLogs,
-                logPrefix: "fallback "
-            )
-        }
-    }
-
-    private func playHaptics(
-        locality: GCHapticsLocality,
-        intensity: Float,
-        durationSec: TimeInterval,
-        haptics: GCDeviceHaptics,
-        verboseInputLogs: Bool,
-        logPrefix: String = ""
-    ) -> Bool {
-        guard let engine = hapticEngine(
-            for: locality,
-            haptics: haptics,
-            verboseInputLogs: verboseInputLogs
-        ) else {
-            return false
-        }
-
-        let event = CHHapticEvent(
-            eventType: .hapticContinuous,
-            parameters: [
-                CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
-                CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)
-            ],
-            relativeTime: 0,
-            duration: durationSec
-        )
-        guard let pattern = try? CHHapticPattern(events: [event], parameters: []),
-              let player = try? engine.makePlayer(with: pattern) else {
-            return false
-        }
-
-        do {
-            try engine.start()
-        } catch {
-            if verboseInputLogs {
-                print("[GamepadHaptics] failed start locality=\(locality.rawValue) error=\(error.localizedDescription)")
+        rumble.replace(
+            with: report,
+            intensity: settings.vibrationIntensity,
+            supported: haptics.supportedLocalities
+        ) { locality, strength, duration in
+            let key = locality.rawValue
+            do {
+                let engine: CHHapticEngine
+                if let existing = hapticEnginesByLocality[key] {
+                    engine = existing
+                } else {
+                    guard let created = haptics.createEngine(withLocality: locality) else { return nil }
+                    try created.start()
+                    hapticEnginesByLocality[key] = created
+                    engine = created
+                }
+                let event = CHHapticEvent(
+                    eventType: .hapticContinuous,
+                    parameters: [
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: strength),
+                        CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)
+                    ],
+                    relativeTime: 0,
+                    duration: duration
+                )
+                let pattern = try CHHapticPattern(events: [event], parameters: [])
+                let player = try engine.makePlayer(with: pattern)
+                try player.start(atTime: CHHapticTimeImmediate)
+                return {
+                    do {
+                        try player.cancel()
+                    } catch {
+                        try? player.stop(atTime: CHHapticTimeImmediate)
+                    }
+                }
+            } catch {
+                // Recreate an interrupted engine on the next report.
+                hapticEnginesByLocality[key] = nil
+                return nil
             }
-            return false
         }
-
-        try? player.start(atTime: CHHapticTimeImmediate)
-        if verboseInputLogs {
-            print("[GamepadHaptics] \(logPrefix)played locality=\(locality.rawValue) intensity=\(String(format: "%.2f", intensity)) duration=\(String(format: "%.2f", durationSec))s")
-        }
-        return true
-    }
-
-    private func hapticEngine(
-        for locality: GCHapticsLocality,
-        haptics: GCDeviceHaptics,
-        verboseInputLogs: Bool
-    ) -> CHHapticEngine? {
-        let key = locality.rawValue
-        if let existing = hapticEnginesByLocality[key] {
-            return existing
-        }
-        guard let created = haptics.createEngine(withLocality: locality) else {
-            if verboseInputLogs {
-                print("[GamepadHaptics] failed createEngine locality=\(locality.rawValue)")
-            }
-            return nil
-        }
-        hapticEnginesByLocality[key] = created
-        if verboseInputLogs {
-            print("[GamepadHaptics] created engine locality=\(locality.rawValue)")
-        }
-        return created
     }
 
     // MARK: - Null frame (no input)

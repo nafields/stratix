@@ -16,7 +16,7 @@ extension CloudLibrarySettingsView {
                     CloudLibrarySliderRow(title: "Trigger Sensitivity", value: controllerBinding(\.triggerSensitivity), range: 0...1.0, formatter: decimalText)
                     CloudLibraryPickerRow(title: "Trigger Interpretation", selection: triggerModeBinding, options: ["Auto", "Compatibility", "Analog"])
                     CloudLibrarySliderRow(title: "Sensitivity Boost", value: controllerBinding(\.sensitivityBoost), range: 0...1.0, formatter: decimalText)
-                    CloudLibrarySliderRow(title: "Vibration Intensity", value: controllerBinding(\.vibrationIntensity), range: 0...1.0, formatter: decimalText)
+                    CloudLibrarySliderRow(title: "Vibration Intensity", value: controllerBinding(\.vibrationIntensity), range: 0...1.0, formatter: { $0.formatted(.percent.precision(.fractionLength(0))) })
                 }
             }
         }

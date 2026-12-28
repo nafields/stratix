@@ -68,6 +68,16 @@ struct StreamGuideOverlayStateTests {
     }
 
     @Test
+    func controllerVibrationIntensityIsVisibleAndAppliesDuringPlay() throws {
+        let id = "controller_vibration_intensity"
+        let setting = try #require(GuideSettingCatalog.guideSettingDefinitionsByID[id])
+        #expect(GuideSettingCatalog.visibleGuideSettingIDs.contains(id))
+        #expect(setting.scope == .controller)
+        #expect(setting.wiringState == .appliedNow)
+        #expect(setting.defaultValue == "40%")
+    }
+
+    @Test
     func visibleGuideSettingsMarkUnwiredControlsAsSavedOrGuideOnly() {
         let packetLossProtection = GuideSettingCatalog.guideSettingDefinitionsByID["stream_packet_loss_protection"]
         let chatChannel = GuideSettingCatalog.guideSettingDefinitionsByID["audio_chat_channel"]
