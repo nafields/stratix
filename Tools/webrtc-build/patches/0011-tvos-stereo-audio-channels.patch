@@ -30,9 +30,9 @@ index 0000000000..0000000001 100644
 @@ -531,7 +534,7 @@ static void LogDeviceInfo() {
    // `io_data` destination.
    fine_audio_buffer_->GetPlayoutData(
-       webrtc::ArrayView<int16_t>(static_cast<int16_t*>(audio_buffer->mData),
--                                 num_frames),
-+                                 num_frames * audio_buffer->mNumberChannels),
+       std::span<int16_t>(static_cast<int16_t*>(audio_buffer->mData),
+-                         num_frames),
++                         num_frames * audio_buffer->mNumberChannels),
        playout_delay_ms);
 
    last_hw_output_latency_update_sample_count_ += num_frames;

@@ -13,10 +13,10 @@ The committed metadata in [../ThirdParty/WebRTC/webrtc-version.json](../ThirdPar
 | Field | Value |
 |-------|-------|
 | Source | `webrtc-googlesource` |
-| Revision | `6f7ad28e168d903245c59c2b3d2462f437259cd8` |
-| Branch | `main` |
-| Built at | `2026-03-18T15:29:29Z` |
-| Toolchain | `Xcode 26.3` |
+| Revision | `e4a7ca72d35873b589b3b5cb85bb016c60b2534d` |
+| Branch | `refs/branch-heads/8154` |
+| Built at | `2026-12-28T03:28:53Z` |
+| Toolchain | `Xcode 27.3` |
 | Patch count | `11` patches |
 | Slices | `tvos-arm64` (device) · `tvos-arm64-simulator` (Apple Silicon simulator) |
 
@@ -66,10 +66,12 @@ Stratix builds WebRTC from source and gets full functionality.
 ## Prerequisites
 
 - **macOS with Apple Silicon (M1+)** — required for arm64-native builds
-- **Xcode 26** selected via `xcode-select`
+- **Xcode 27.3** for the M159 build, selected via `xcode-select`
 - **Python 3** on `PATH` (needed for `depot_tools`)
 - **~25 GB free disk space** (~10 GB source + ~10 GB build artifacts)
 - **Internet access** for the initial `gclient sync`
+
+To rebuild M159, use the revision from the [version manifest](../ThirdParty/WebRTC/webrtc-version.json) for the initial sync. Pass `--revision "src@<revision>"` to `gclient sync` and replace the packaging script’s default branch label with `refs/branch-heads/8154` in the generated manifest.
 
 The build scripts handle downloading `depot_tools` automatically.
 

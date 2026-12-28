@@ -13,10 +13,10 @@ diff --git a/audio/channel_receive.cc b/audio/channel_receive.cc
  
  namespace webrtc {
  namespace voe {
-@@ -584,6 +589,16 @@ ChannelReceive::ChannelReceive(
-       absolute_capture_time_interpolator_(&env_.clock()) {
+@@ -629,6 +634,16 @@ ChannelReceive::ChannelReceive(
    RTC_DCHECK(audio_device_module);
- 
+   RTC_DCHECK(packet_router_);
+
 +#if defined(TARGET_OS_TV) && TARGET_OS_TV
 +  // Cap NetEQ maximum playout delay on tvOS. The Apple TV HDMI output causes
 +  // NetEQ's adaptive algorithm to enter a runaway feedback loop: concealment
@@ -28,5 +28,5 @@ diff --git a/audio/channel_receive.cc b/audio/channel_receive.cc
 +#endif
 +
    rtp_receive_statistics_->EnableRetransmitDetection(remote_ssrc_, true);
-   RtpRtcpInterface::Configuration configuration;
-   configuration.audio = true;
+
+   constexpr bool remb_candidate = false;
